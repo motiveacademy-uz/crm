@@ -596,7 +596,7 @@ function pnav(){const it=[['analytics','gridf','Asosiy'],['leads','doc','Lidlar'
  return `<div class="pnav"><div class="bar">${it.map(([k,i,l])=>`<button class="${R.page===k?'on':''}" data-go="${k}">${ic(i)}${R.page===k?l:''}</button>`).join('')}<button data-act="menu">${ic('menu')}</button></div><button class="q" data-act="quick">${ic('qr')}</button></div>`}
 P.menu='<path d="M4 7h16M4 12h16M4 17h16"/>';
 function demoBar(){if(R.hideDemo)return '';try{if(localStorage.getItem('ma_hide_demo'))return ''}catch(e){}
- return `<div class="demo">${ic('info2')}<div><b>Joriy CRM’dagi barcha ma’lumot ko‘chirildi (29-noyabr 2026):</b> 333 o‘quvchi (196 faol, 137 arxiv), 20 guruh, 14 tarif, may–noyabr: 654 to‘lov, 873 yechib olish, davomat, 8 712 ta harakatlar tarixi va 166 ta kirish. Sotuv voronkasi va retention hali joriy CRM ko‘rsatkichidan olingan.${typeof DB!=='undefined'&&!DB.sb?' <b>Ma’lumot faqat shu brauzerda saqlanadi.</b>':''}</div><button data-act="hidedemo">Yopish</button></div>`}
+ return `<div class="demo">${ic('info2')}<div><b>Joriy CRM’dagi ma’lumot ko‘chirildi (oxirgi yangilanish: ${(S.logins&&S.logins[0]&&S.logins[0].t||'').slice(0,10)==='2026-12-01'||(S.log||[]).some(l=>String(l.t).startsWith('2026-12-02'))?'2-dekabr 2026':'29-noyabr 2026'}):</b> ${S.students.length} o‘quvchi (${S.students.filter(x=>x.status!=='archive').length} faol, ${S.students.filter(x=>x.status==='archive').length} arxiv), ${S.groups.length} guruh, ${S.tariffs.length} tarif, may–dekabr: ${S.payments.length} to‘lov, ${S.charges.length} yechib olish, davomat va harakatlar tarixi. Sotuv voronkasi va retention hali joriy CRM ko‘rsatkichidan olingan.${typeof DB!=='undefined'&&!DB.sb?' <b>Ma’lumot faqat shu brauzerda saqlanadi.</b>':''}</div><button data-act="hidedemo">Yopish</button></div>`}
 P.info2='<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>';
 function render(){
  R.ph=innerWidth<900;
@@ -1415,6 +1415,8 @@ function importCSV(){const txt=($('#csv')||{}).value||'';const rep=($('#replace'
  if(rep){S.students=add;S.live=true}else S.students.push(...add);log('Tizim',`Import: ${n} ta o‘quvchi${rep?' (to‘liq rejim)':''}`);save();render();toast(`${n} ta o‘quvchi import qilindi${bad?` · ${bad} tasida guruh topilmadi`:''}`)}
 function applyUpdate(docs){let n=0;const idx={};
  docs.forEach(({coll,id,data})=>{if(coll==='meta'){if(id==='logins'){const have=new Set((S.logins||[]).map(x=>x.t+x.name));S.logins=[...(S.logins||[]),...data.filter(x=>!have.has(x.t+x.name))].sort((a,b)=>String(b.t).localeCompare(String(a.t)))}else S[id]=data;n++;return}
+  if(coll==='att'){const [d,g]=id.split('|');S.att=S.att||{};((S.att[d]=S.att[d]||{})[g]=S.att[d][g]||{});Object.assign(S.att[d][g],data);n++;return}
+  if(coll==='perm'){S.perm=S.perm||{};S.perm[id]=Object.assign(S.perm[id]||{},data);n++;return}
   if(coll==='log'){if(!idx.log)idx.log=new Set(S.log.map(x=>x.id));if(!idx.log.has(id)){S.log.push(data);n++}return}
   const arr=S[coll]=S[coll]||[];const x=arr.find(y=>y.id===id);if(x)Object.assign(x,data);else arr.push({id,...data});n++});
  S.log.sort((a,b)=>String(b.t).localeCompare(String(a.t)));return n}
